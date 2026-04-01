@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Automatic Code Reviewer</title>
+    <style>
+      :root {
+        --bg: #f6f1e8;
+        --card: rgba(255, 252, 245, 0.92);
+        --ink: #1f2a2c;
+        --muted: #5e6a6d;
+        --accent: #c55c32;
+        --accent-dark: #89371a;
+        --border: #d9c9b3;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        min-height: 100vh;
+        font-family: Georgia, "Times New Roman", serif;
+        color: var(--ink);
+        background:
+          radial-gradient(circle at top left, rgba(197, 92, 50, 0.18), transparent 28%),
+          linear-gradient(135deg, #f8f3eb 0%, #eadfcf 100%);
+        display: grid;
+        place-items: center;
+        padding: 24px;
+      }
+
+      .shell {
+        width: min(960px, 100%);
+        background: var(--card);
+        border: 1px solid var(--border);
+        border-radius: 24px;
+        padding: 32px;
+        box-shadow: 0 18px 60px rgba(76, 49, 28, 0.14);
+        backdrop-filter: blur(12px);
+      }
+
+      h1 {
+        margin: 0 0 10px;
+        font-size: clamp(2.2rem, 4vw, 4rem);
+        line-height: 0.95;
+      }
+
+      p {
+        color: var(--muted);
+        max-width: 62ch;
+      }
+
+      form {
+        display: grid;
+        gap: 14px;
+        margin-top: 24px;
+      }
+
+      label {
+        display: grid;
+        gap: 6px;
+        font-size: 0.95rem;
+        color: var(--muted);
+      }
+
+      input,
+      button {
+        width: 100%;
+        border-radius: 16px;
+        border: 1px solid var(--border);
+        padding: 16px 18px;
+        font: inherit;
+      }
+
+      input {
+        background: rgba(255, 255, 255, 0.75);
+      }
+
+      button {
+        background: var(--accent);
+        color: #fffaf3;
+        border: 0;
+        font-weight: 700;
+        cursor: pointer;
+      }
+
+      button:hover {
+        background: var(--accent-dark);
+      }
+
+      .grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+        gap: 16px;
+        margin-top: 28px;
+      }
+
+      .tile {
+        border: 1px solid var(--border);
+        border-radius: 18px;
+        padding: 18px;
+        background: rgba(255, 250, 243, 0.72);
+      }
+
+      pre {
+        white-space: pre-wrap;
+        background: #fffdf8;
+        border: 1px solid var(--border);
+        border-radius: 16px;
+        padding: 18px;
+        margin-top: 24px;
+        max-height: 420px;
+        overflow: auto;
+      }
+
+      .row {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 14px;
+      }
+
+      @media (min-width: 760px) {
+        .row {
+          grid-template-columns: 1fr 1fr;
+        }
+      }
+
+      .status {
+        margin-top: 18px;
+        padding: 14px 16px;
+        border: 1px solid var(--border);
+        border-radius: 16px;
+        background: rgba(255, 250, 243, 0.72);
+        display: grid;
+        gap: 10px;
+      }
+
+      .bar {
+        width: 100%;
+        height: 12px;
+        border-radius: 999px;
+        border: 1px solid var(--border);
+        background: #fffdf8;
+        overflow: hidden;
+      }
+
+      .bar > div {
+        height: 100%;
+        width: 0%;
+        background: linear-gradient(90deg, var(--accent), #e08a5e);
+        transition: width 160ms ease;
+      }
+
+      .report {
+        margin-top: 22px;
+        display: grid;
+        gap: 16px;
+      }
+
+      .report h2 {
+        margin: 0;
+      }
+
+      .pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 8px 12px;
+        border-radius: 999px;
+        border: 1px solid var(--border);
+        background: #fffdf8;
+        font-weight: 700;
+      }
+
+      .issues {
+        display: grid;
+        gap: 10px;
+      }
+
+      details {
+        border: 1px solid var(--border);
+        border-radius: 16px;
+        background: #fffdf8;
+        padding: 12px 14px;
+      }
+
+      summary {
+        cursor: pointer;
+        font-weight: 700;
+      }
+
+      .meta {
+        margin-top: 10px;
+        color: var(--muted);
+        display: grid;
+        gap: 6px;
+        font-size: 0.95rem;
+      }
+    </style>
+  </head>
+  <body>
+    <main class="shell">
+      <h1>Automatic Code Reviewer</h1>
+      <p>
+        Paste any GitHub repository URL and generate a structured, multi-model code review report
+        with consensus findings, static analysis signals, and prioritized next steps.
+      </p>
+
+      <form id="review-form">
+        <label>
+          Repository URL
+          <input id="repo-url" placeholder="https://github.com/owner/repository" required />
+        </label>
+
+        <div class="row">
+          <label>
+            Branch (optional)
+            <input id="branch" placeholder="main" />
+          </label>
+          <label>
+            Pull Request URL (optional)
+            <input id="pr-url" placeholder="https://github.com/owner/repository/pull/123" />
+          </label>
+        </div>
+
+        <button id="submit" type="submit">Run Review</button>
+      </form>
+
+      <section class="grid">
+        <article class="tile">
+          <strong>Model Roles</strong>
+          <p>Security, architecture, and testing perspectives are merged into one final report.</p>
+        </article>
+        <article class="tile">
+          <strong>Static Analysis</strong>
+          <p>Rule-based signals strengthen confidence and help ground LLM feedback.</p>
+        </article>
+        <article class="tile">
+          <strong>Demo Friendly</strong>
+          <p>Mock mode keeps the product presentable even when external APIs are unavailable.</p>
+        </article>
+      </section>
+
+      <section id="status" class="status" hidden>
+        <div id="status-text">Idle.</div>
+        <div class="bar"><div id="progress"></div></div>
+      </section>
+
+      <section id="report" class="report" hidden>
+        <h2 id="report-title">Report</h2>
+        <div>
+          <span id="risk" class="pill">Risk: --/100</span>
+          <span id="report-id" class="pill">Report ID: --</span>
+        </div>
+        <div class="tile">
+          <strong>Executive Summary</strong>
+          <p id="summary" style="margin: 10px 0 0"></p>
+        </div>
+        <div class="issues" id="issues"></div>
+        <details>
+          <summary>Raw JSON</summary>
+          <pre id="output"></pre>
+        </details>
+      </section>
+    </main>
+
+    <script>
+      const form = document.getElementById("review-form");
+      const output = document.getElementById("output");
+      const statusPanel = document.getElementById("status");
+      const statusText = document.getElementById("status-text");
+      const progressBar = document.getElementById("progress");
+      const reportPanel = document.getElementById("report");
+      const reportTitle = document.getElementById("report-title");
+      const riskPill = document.getElementById("risk");
+      const reportIdPill = document.getElementById("report-id");
+      const summaryEl = document.getElementById("summary");
+      const issuesEl = document.getElementById("issues");
+      const submitBtn = document.getElementById("submit");
+
+      function setStatus(message, progress) {
+        statusPanel.hidden = false;
+        statusText.textContent = message;
+        progressBar.style.width = `${Math.round(progress * 100)}%`;
+      }
+
+      function escapeHtml(text) {
+        return text
+          .replaceAll("&", "&amp;")
+          .replaceAll("<", "&lt;")
+          .replaceAll(">", "&gt;")
+          .replaceAll('"', "&quot;")
+          .replaceAll("'", "&#039;");
+      }
+
+      function renderIssue(issue) {
+        const title = `${issue.severity.toUpperCase()} · ${issue.category} · ${issue.title}`;
+        const file = issue.file_path ? `${issue.file_path}${issue.line_hint ? ":" + issue.line_hint : ""}` : "";
+        return `
+          <details>
+            <summary>${escapeHtml(title)}</summary>
+            <div class="meta">
+              <div><strong>File:</strong> ${escapeHtml(file || "N/A")}</div>
+              <div><strong>Model:</strong> ${escapeHtml(issue.source_model || "")}</div>
+              <div><strong>Summary:</strong> ${escapeHtml(issue.summary || "")}</div>
+              <div><strong>Recommendation:</strong> ${escapeHtml(issue.recommendation || "")}</div>
+            </div>
+          </details>
+        `;
+      }
+
+      function renderReport(response) {
+        reportPanel.hidden = false;
+        const report = response.report;
+        reportTitle.textContent = `Report: ${report.repo_name}`;
+        riskPill.textContent = `Risk: ${report.risk_score}/100`;
+        reportIdPill.textContent = `Report ID: ${response.report_id}`;
+        summaryEl.textContent = report.executive_summary || "";
+        const issues = report.top_issues || [];
+        if (!issues.length) {
+          issuesEl.innerHTML = `<div class="tile"><strong>Top Issues</strong><p style="margin: 10px 0 0">No major issues were identified.</p></div>`;
+        } else {
+          issuesEl.innerHTML = `<div class="tile"><strong>Top Issues</strong><p style="margin: 10px 0 0">Expand each issue for file-level details.</p></div>` + issues.map(renderIssue).join("");
+        }
+        output.textContent = JSON.stringify(response, null, 2);
+      }
+
+      async function pollJob(jobId) {
+        for (;;) {
+          const res = await fetch(`/jobs/${jobId}`);
+          const job = await res.json();
+          setStatus(job.message || job.status, job.progress || 0);
+          if (job.status === "succeeded") {
+            renderReport(job.result);
+            return;
+          }
+          if (job.status === "failed") {
+            throw new Error(job.error || "Job failed");
+          }
+          await new Promise((r) => setTimeout(r, 650));
+        }
+      }
+
+      form.addEventListener("submit", async (event) => {
+        event.preventDefault();
+        reportPanel.hidden = true;
+        issuesEl.innerHTML = "";
+        output.textContent = "";
+        submitBtn.disabled = true;
+        setStatus("queued", 0);
+
+        const payload = {
+          repo_url: document.getElementById("repo-url").value,
+          branch: document.getElementById("branch").value || null,
+          pr_url: document.getElementById("pr-url").value || null,
+          use_mock_fallback: true,
+        };
+
+        try {
+          const response = await fetch("/review/async", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(payload),
+          });
+          const data = await response.json();
+          if (!data.job_id) {
+            throw new Error("Failed to create job");
+          }
+          await pollJob(data.job_id);
+          setStatus("done", 1);
+        } catch (error) {
+          setStatus("error", 1);
+          output.textContent = `Request failed: ${error}`;
+        } finally {
+          submitBtn.disabled = false;
+        }
+      });
+    </script>
+  </body>
+</html>

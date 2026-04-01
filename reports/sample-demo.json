@@ -1,0 +1,157 @@
+{
+  "generated_at": "2026-04-01T09:17:20.557277Z",
+  "repo_name": "demo-repo",
+  "repo_url": "https://github.com/example/demo-repo",
+  "branch": "main",
+  "executive_summary": "Multi-model review of demo-repo found 2 notable issues across 3 reviewer perspectives. The highest-risk themes are security, testing, with static analysis also highlighting repository-level hygiene gaps.",
+  "risk_score": 48,
+  "top_issues": [
+    {
+      "title": "Input validation appears shallow around repository ingestion",
+      "severity": "high",
+      "category": "security",
+      "file_path": "ingestion layer",
+      "line_hint": "review path handling",
+      "summary": "Repository and file ingestion should validate size, path safety, and file-type trust boundaries.",
+      "recommendation": "Add stricter repository URL validation, file size caps, and explicit allowlists for scanned file types.",
+      "source_model": "mock"
+    },
+    {
+      "title": "Testing strategy is under-specified",
+      "severity": "medium",
+      "category": "testing",
+      "file_path": "repository",
+      "line_hint": "",
+      "summary": "The system needs regression tests for prompt formatting, JSON parsing, and consensus merging.",
+      "recommendation": "Add unit tests for each stage of the review pipeline and golden tests for generated reports.",
+      "source_model": "mock"
+    }
+  ],
+  "consensus": [
+    {
+      "headline": "Shared Risk Themes",
+      "details": [
+        "security: flagged by 3 reviewer(s)",
+        "testing: flagged by 3 reviewer(s)"
+      ]
+    },
+    {
+      "headline": "Positive Signals",
+      "details": [
+        "Clear separation between ingestion, analysis, and reporting responsibilities.: mentioned 3 time(s)",
+        "Good candidate for multi-model consensus because outputs can be normalized into shared JSON.: mentioned 3 time(s)"
+      ]
+    },
+    {
+      "headline": "Repository Snapshot",
+      "details": [
+        "Sampled 1 files out of 3 detected text files.",
+        "Static analyzer produced 0 supporting signals."
+      ]
+    }
+  ],
+  "model_reviews": [
+    {
+      "provider": "mock",
+      "role": "general software reviewer",
+      "summary": "General Software Reviewer perspective: the repository shows a promising structure, but reliability depends on stronger validation, testing, and clearer review aggregation.",
+      "strengths": [
+        "Clear separation between ingestion, analysis, and reporting responsibilities.",
+        "Good candidate for multi-model consensus because outputs can be normalized into shared JSON."
+      ],
+      "concerns": [
+        {
+          "title": "Input validation appears shallow around repository ingestion",
+          "severity": "high",
+          "category": "security",
+          "file_path": "ingestion layer",
+          "line_hint": "review path handling",
+          "summary": "Repository and file ingestion should validate size, path safety, and file-type trust boundaries.",
+          "recommendation": "Add stricter repository URL validation, file size caps, and explicit allowlists for scanned file types.",
+          "source_model": "mock"
+        },
+        {
+          "title": "Testing strategy is under-specified",
+          "severity": "medium",
+          "category": "testing",
+          "file_path": "repository",
+          "line_hint": "",
+          "summary": "The system needs regression tests for prompt formatting, JSON parsing, and consensus merging.",
+          "recommendation": "Add unit tests for each stage of the review pipeline and golden tests for generated reports.",
+          "source_model": "mock"
+        }
+      ],
+      "raw_excerpt": "Generated in demo mode."
+    },
+    {
+      "provider": "mock",
+      "role": "general software reviewer",
+      "summary": "General Software Reviewer perspective: the repository shows a promising structure, but reliability depends on stronger validation, testing, and clearer review aggregation.",
+      "strengths": [
+        "Clear separation between ingestion, analysis, and reporting responsibilities.",
+        "Good candidate for multi-model consensus because outputs can be normalized into shared JSON."
+      ],
+      "concerns": [
+        {
+          "title": "Input validation appears shallow around repository ingestion",
+          "severity": "high",
+          "category": "security",
+          "file_path": "ingestion layer",
+          "line_hint": "review path handling",
+          "summary": "Repository and file ingestion should validate size, path safety, and file-type trust boundaries.",
+          "recommendation": "Add stricter repository URL validation, file size caps, and explicit allowlists for scanned file types.",
+          "source_model": "mock"
+        },
+        {
+          "title": "Testing strategy is under-specified",
+          "severity": "medium",
+          "category": "testing",
+          "file_path": "repository",
+          "line_hint": "",
+          "summary": "The system needs regression tests for prompt formatting, JSON parsing, and consensus merging.",
+          "recommendation": "Add unit tests for each stage of the review pipeline and golden tests for generated reports.",
+          "source_model": "mock"
+        }
+      ],
+      "raw_excerpt": "Generated in demo mode."
+    },
+    {
+      "provider": "mock",
+      "role": "general software reviewer",
+      "summary": "General Software Reviewer perspective: the repository shows a promising structure, but reliability depends on stronger validation, testing, and clearer review aggregation.",
+      "strengths": [
+        "Clear separation between ingestion, analysis, and reporting responsibilities.",
+        "Good candidate for multi-model consensus because outputs can be normalized into shared JSON."
+      ],
+      "concerns": [
+        {
+          "title": "Input validation appears shallow around repository ingestion",
+          "severity": "high",
+          "category": "security",
+          "file_path": "ingestion layer",
+          "line_hint": "review path handling",
+          "summary": "Repository and file ingestion should validate size, path safety, and file-type trust boundaries.",
+          "recommendation": "Add stricter repository URL validation, file size caps, and explicit allowlists for scanned file types.",
+          "source_model": "mock"
+        },
+        {
+          "title": "Testing strategy is under-specified",
+          "severity": "medium",
+          "category": "testing",
+          "file_path": "repository",
+          "line_hint": "",
+          "summary": "The system needs regression tests for prompt formatting, JSON parsing, and consensus merging.",
+          "recommendation": "Add unit tests for each stage of the review pipeline and golden tests for generated reports.",
+          "source_model": "mock"
+        }
+      ],
+      "raw_excerpt": "Generated in demo mode."
+    }
+  ],
+  "static_signals": [],
+  "next_steps": [
+    "Address the top two high-severity findings first and re-run the review pipeline.",
+    "Add automated tests for core flows, especially parsing, validation, and report aggregation.",
+    "Integrate git diff awareness so future reviews focus on changed files instead of whole-repo sampling."
+  ]
+}
